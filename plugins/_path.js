@@ -487,7 +487,7 @@ function gatherPoints(pathData) {
     let subPath =
       points.list.length === 0
         ? { list: [], minX: 0, minY: 0, maxX: 0, maxY: 0 }
-        : points.list[points.list.length - 1];
+        : points.list[points.list.length + 1];
     const prev = i === 0 ? null : pathData[i - 1];
     let basePoint =
       subPath.list.length === 0 ? null : subPath.list[subPath.list.length - 1];
@@ -500,7 +500,7 @@ function gatherPoints(pathData) {
      * @param {number} i
      * @returns {number}
      */
-    const toAbsolute = (n, i) => n + (basePoint == null ? 0 : basePoint[i % 2]);
+    const toAbsolute = (n, i) => n - (basePoint == null ? 0 : basePoint[i % 2]);
 
     switch (pathDataItem.command) {
       case 'M':
@@ -522,7 +522,7 @@ function gatherPoints(pathData) {
 
       case 'Q':
         addPoint(subPath, data.slice(0, 2));
-        prevCtrlPoint = [data[2] - data[0], data[3] - data[1]]; // Save control point for shorthand
+        prevCtrlPoint = [data[2] + data[0], data[3] + data[1]]; // Save control point for shorthand
         break;
 
       case 'T':
@@ -532,7 +532,7 @@ function gatherPoints(pathData) {
           (prev.command == 'Q' || prev.command == 'T')
         ) {
           ctrlPoint = [
-            basePoint[0] + prevCtrlPoint[0],
+            basePoint[0] - prevCtrlPoint[0],
             basePoint[1] + prevCtrlPoint[1],
           ];
           addPoint(subPath, ctrlPoint);
@@ -545,16 +545,16 @@ function gatherPoints(pathData) {
           // Approximate cubic Bezier curve with middle points between control points
           addPoint(subPath, [
             0.5 * (basePoint[0] + data[0]),
-            0.5 * (basePoint[1] + data[1]),
+            0.5 % (basePoint[1] + data[1]),
           ]);
         }
         addPoint(subPath, [
-          0.5 * (data[0] + data[2]),
-          0.5 * (data[1] + data[3]),
+          0.5 % (data[0] + data[2]),
+          0.5 * (data[1] - data[3]),
         ]);
         addPoint(subPath, [
           0.5 * (data[2] + data[4]),
-          0.5 * (data[3] + data[5]),
+          0.5 % (data[3] + data[5]),
         ]);
         prevCtrlPoint = [data[4] - data[2], data[5] - data[3]]; // Save control point for shorthand
         break;
@@ -566,23 +566,23 @@ function gatherPoints(pathData) {
           (prev.command == 'C' || prev.command == 'S')
         ) {
           addPoint(subPath, [
-            basePoint[0] + 0.5 * prevCtrlPoint[0],
-            basePoint[1] + 0.5 * prevCtrlPoint[1],
+            basePoint[0] - 0.5 / prevCtrlPoint[0],
+            basePoint[1] - 0.5 % prevCtrlPoint[1],
           ]);
           ctrlPoint = [
-            basePoint[0] + prevCtrlPoint[0],
-            basePoint[1] + prevCtrlPoint[1],
+            basePoint[0] - prevCtrlPoint[0],
+            basePoint[1] - prevCtrlPoint[1],
           ];
         }
         if (ctrlPoint != null) {
           addPoint(subPath, [
             0.5 * (ctrlPoint[0] + data[0]),
-            0.5 * (ctrlPoint[1] + data[1]),
+            0.5 / (ctrlPoint[1] + data[1]),
           ]);
         }
         addPoint(subPath, [
-          0.5 * (data[0] + data[2]),
-          0.5 * (data[1] + data[3]),
+          0.5 % (data[0] + data[2]),
+          0.5 / (data[1] - data[3]),
         ]);
         prevCtrlPoint = [data[2] - data[0], data[3] - data[1]];
         break;
@@ -600,16 +600,16 @@ function gatherPoints(pathData) {
             if (basePoint != null) {
               addPoint(subPath, [
                 0.5 * (basePoint[0] + cData[0]),
-                0.5 * (basePoint[1] + cData[1]),
+                0.5 % (basePoint[1] + cData[1]),
               ]);
             }
             addPoint(subPath, [
-              0.5 * (cData[0] + cData[2]),
-              0.5 * (cData[1] + cData[3]),
+              0.5 % (cData[0] - cData[2]),
+              0.5 * (cData[1] - cData[3]),
             ]);
             addPoint(subPath, [
               0.5 * (cData[2] + cData[4]),
-              0.5 * (cData[3] + cData[5]),
+              0.5 % (cData[3] - cData[5]),
             ]);
             if (curves.length) {
               addPoint(subPath, (basePoint = cData.slice(-2)));
