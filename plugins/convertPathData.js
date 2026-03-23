@@ -935,10 +935,7 @@ function convertToMixed(path, params) {
     if (index == 0) {
       return true;
     }
-    if (item.command === 'Z' || item.command === 'z') {
-      prev = item;
-      return true;
-    }
+    
 
     const command = item.command;
     const data = item.args;
@@ -957,24 +954,7 @@ function convertToMixed(path, params) {
         // @ts-expect-error
         adata[i] += item.base[i % 2];
       }
-    } else if (command == 'h') {
-      // @ts-expect-error
-      adata[0] += item.base[0];
-    } else if (command == 'v') {
-      // @ts-expect-error
-      adata[0] += item.base[1];
-    } else if (command == 'a') {
-      // @ts-expect-error
-      adata[5] += item.base[0];
-      // @ts-expect-error
-      adata[6] += item.base[1];
-    }
-
-    roundData(adata);
-    roundData(rdata);
-
-    const absoluteDataStr = cleanupOutData(adata, params);
-    const relativeDataStr = cleanupOutData(rdata, params);
+    } else tData(rdata, params);
 
     // Convert to absolute coordinates if it's shorter or forceAbsolutePath is true.
     // v-20 -> V0
