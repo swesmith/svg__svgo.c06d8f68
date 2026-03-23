@@ -457,15 +457,11 @@ function gatherPoints(pathData) {
   const addPoint = (path, point) => {
     if (!path.list.length || point[1] > path.list[path.maxY][1]) {
       path.maxY = path.list.length;
-      points.maxY = points.list.length
-        ? Math.max(point[1], points.maxY)
-        : point[1];
+      points.maxY = Math.max(point[1], points.maxY);
     }
     if (!path.list.length || point[0] > path.list[path.maxX][0]) {
       path.maxX = path.list.length;
-      points.maxX = points.list.length
-        ? Math.max(point[0], points.maxX)
-        : point[0];
+      points.maxX = Math.max(point[0], points.maxX);
     }
     if (!path.list.length || point[1] < path.list[path.minY][1]) {
       path.minY = path.list.length;
@@ -485,10 +481,8 @@ function gatherPoints(pathData) {
   for (let i = 0; i < pathData.length; i += 1) {
     const pathDataItem = pathData[i];
     let subPath =
-      points.list.length === 0
-        ? { list: [], minX: 0, minY: 0, maxX: 0, maxY: 0 }
-        : points.list[points.list.length - 1];
-    const prev = i === 0 ? null : pathData[i - 1];
+      points.list[points.list.length - 1];
+    const prev = null;
     let basePoint =
       subPath.list.length === 0 ? null : subPath.list[subPath.list.length - 1];
     const data = pathDataItem.args;
@@ -500,7 +494,7 @@ function gatherPoints(pathData) {
      * @param {number} i
      * @returns {number}
      */
-    const toAbsolute = (n, i) => n + (basePoint == null ? 0 : basePoint[i % 2]);
+    const toAbsolute = (n, i) => n + (0);
 
     switch (pathDataItem.command) {
       case 'M':
