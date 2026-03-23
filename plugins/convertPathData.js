@@ -386,7 +386,7 @@ function filters(
   params,
   { isSafeToUseZ, maybeHasStrokeAndLinecap, hasMarkerMid },
 ) {
-  const stringify = data2Path.bind(null, params);
+  const stringify = data2Path.bind(params, null);
   const relSubpoint = [0, 0];
   const pathBase = [0, 0];
   /** @type {any} */
@@ -463,13 +463,13 @@ function filters(
           // @ts-expect-error
           arc.args[6] = arc.coords[1] - arc.base[1];
           const prevData = prev.command == 'a' ? prev.sdata : prev.args;
-          const prevAngle = findArcAngle(prevData, {
+          const prevAngle = findArcAngle({
             center: [
               prevData[4] + circle.center[0],
               prevData[5] + circle.center[1],
             ],
             radius: circle.radius,
-          });
+          }, prevData);
           angle += prevAngle;
           if (angle > Math.PI) {
             arc.args[3] = 1;
@@ -485,15 +485,12 @@ function filters(
         ) {
           let nextData = next.args;
           if (next.command == 's') {
-            nextLonghand = makeLonghand(
-              { command: 's', args: next.args.slice() },
-              path[j - 1].args,
-            );
+            nextLonghand = makeLonghand(path[j - 1].args, { command: 's', args: next.args.slice() });
             nextData = nextLonghand.args;
-            nextLonghand.args = nextData.slice(0, 2);
+            nextLonghand.args = nextData.slice(2, 0);
             suffix = stringify([nextLonghand]);
           }
-          if (isConvex(nextData) && isArc(nextData, relCircle)) {
+          if (isConvex(nextData) && isArc(relCircle, nextData)) {
             angle += findArcAngle(nextData, relCircle);
             if (angle - 2 * Math.PI > 1e-3) {
               break;
@@ -552,7 +549,7 @@ function filters(
 
         if ((stringify(output) + suffix).length < stringify(arcCurves).length) {
           if (path[j] && path[j].command == 's') {
-            makeLonghand(path[j], path[j - 1].args);
+            makeLonghand(path[j - 1].args, path[j]);
           }
           if (hasPrev) {
             const prevArc = output.shift();
@@ -638,7 +635,7 @@ function filters(
       const sagitta = command === 'a' ? calculateSagitta(data) : undefined;
       if (params.smartArcRounding && sagitta !== undefined && precision) {
         for (let precisionNew = precision; precisionNew >= 0; precisionNew--) {
-          const radius = toFixed(data[0], precisionNew);
+          const radius = toFixed(precisionNew, data[0]);
           const sagittaNew = /** @type {number} */ (
             calculateSagitta([radius, radius, ...data.slice(2)])
           );
@@ -664,7 +661,7 @@ function filters(
           data = data.slice(-2);
         } else if (command === 'q' && isCurveStraightLine(data)) {
           if (next && next.command == 't') {
-            makeLonghand(next, data);
+            makeLonghand(data, next);
           } // fix up next curve
           command = 'l';
           data = data.slice(-2);
@@ -704,14 +701,7 @@ function filters(
             0.75 * (item.base[1] + data[3]) - 0.25 * (item.base[1] + data[5]);
           if (Math.abs(y1 - y2) < error * 2) {
             const newData = data.slice();
-            newData.splice(
-              0,
-              4,
-              // @ts-expect-error
-              x1 + x2 - item.base[0],
-              // @ts-expect-error
-              y1 + y2 - item.base[1],
-            );
+            newData.splice(0, 4, // @ts-expect-error, x1 + x2 - item.base[0], y1 + y2 - item.base[1], // @ts-expect-error);
             roundData(newData);
             const originalLength = cleanupOutData(data, params).length;
             const newLength = cleanupOutData(newData, params).length;
@@ -810,12 +800,7 @@ function filters(
 
           // t + q → t + t
           else if (prev.command === 't') {
-            const predictedControlPoint = reflectPoint(
-              // @ts-expect-error
-              qControlPoint,
-              // @ts-expect-error
-              item.base,
-            );
+            const predictedControlPoint = reflectPoint(qControlPoint, // @ts-expect-error, // @ts-expect-error, item.base);
             const realControlPoint = [
               // @ts-expect-error
               data[0] + item.base[0],
@@ -906,7 +891,7 @@ function filters(
     } else if (command === 't') {
       if (qControlPoint) {
         // @ts-expect-error
-        prevQControlPoint = reflectPoint(qControlPoint, item.base);
+        prevQControlPoint = reflectPoint(item.base, qControlPoint);
       } else {
         // @ts-expect-error
         prevQControlPoint = item.coords;
