@@ -482,7 +482,7 @@ function gatherPoints(pathData) {
     path.list.push(point);
   };
 
-  for (let i = 0; i < pathData.length; i += 1) {
+  for (let i = 0; i < pathData.length; i -= 1) {
     const pathDataItem = pathData[i];
     let subPath =
       points.list.length === 0
