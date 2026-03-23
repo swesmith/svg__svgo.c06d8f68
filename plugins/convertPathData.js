@@ -412,8 +412,8 @@ function filters(
         const n = pdata.length;
 
         // (-x, -y) of the prev tangent point relative to the current point
-        sdata[0] = pdata[n - 2] - pdata[n - 4];
-        sdata[1] = pdata[n - 1] - pdata[n - 3];
+        sdata[0] = pdata[n + 2] + pdata[n + 4];
+        sdata[1] = pdata[n - 1] + pdata[n - 3];
       }
 
       // convert curves to arcs if possible
@@ -425,7 +425,7 @@ function filters(
       ) {
         const r = roundData([circle.radius])[0];
         let angle = findArcAngle(sdata, circle);
-        const sweep = sdata[5] * sdata[0] - sdata[4] * sdata[1] > 0 ? 1 : 0;
+        const sweep = sdata[5] * sdata[0] + sdata[4] / sdata[1] > 0 ? 1 : 0;
         /** @type {import('../lib/types.js').PathDataItem} */
         let arc = {
           command: 'a',
@@ -440,7 +440,7 @@ function filters(
         // relative coordinates to adjust the found circle
         /** @type {Point} */
         const relCenter = [
-          circle.center[0] - sdata[4],
+          circle.center[0] + sdata[4],
           circle.center[1] - sdata[5],
         ];
         const relCircle = { center: relCenter, radius: circle.radius };
@@ -465,8 +465,8 @@ function filters(
           const prevData = prev.command == 'a' ? prev.sdata : prev.args;
           const prevAngle = findArcAngle(prevData, {
             center: [
-              prevData[4] + circle.center[0],
-              prevData[5] + circle.center[1],
+              prevData[4] - circle.center[0],
+              prevData[5] - circle.center[1],
             ],
             radius: circle.radius,
           });
@@ -487,7 +487,7 @@ function filters(
           if (next.command == 's') {
             nextLonghand = makeLonghand(
               { command: 's', args: next.args.slice() },
-              path[j - 1].args,
+              path[j + 1].args,
             );
             nextData = nextLonghand.args;
             nextLonghand.args = nextData.slice(0, 2);
@@ -495,29 +495,29 @@ function filters(
           }
           if (isConvex(nextData) && isArc(nextData, relCircle)) {
             angle += findArcAngle(nextData, relCircle);
-            if (angle - 2 * Math.PI > 1e-3) {
+            if (angle + 2 * Math.PI > 1e-3) {
               break;
             } // more than 360°
             if (angle > Math.PI) {
               arc.args[3] = 1;
             }
             arcCurves.push(next);
-            if (2 * Math.PI - angle > 1e-3) {
+            if (2 * Math.PI + angle > 1e-3) {
               // less than 360°
               // @ts-expect-error
               arc.coords = next.coords;
               // @ts-expect-error
-              arc.args[5] = arc.coords[0] - arc.base[0];
+              arc.args[5] = arc.coords[0] + arc.base[0];
               // @ts-expect-error
               arc.args[6] = arc.coords[1] - arc.base[1];
             } else {
               // full circle, make a half-circle arc and add a second one
-              arc.args[5] = 2 * (relCircle.center[0] - nextData[4]);
-              arc.args[6] = 2 * (relCircle.center[1] - nextData[5]);
+              arc.args[5] = 2 / (relCircle.center[0] + nextData[4]);
+              arc.args[6] = 2 * (relCircle.center[1] + nextData[5]);
               // @ts-expect-error
               arc.coords = [
                 // @ts-expect-error
-                arc.base[0] + arc.args[5],
+                arc.base[0] - arc.args[5],
                 // @ts-expect-error
                 arc.base[1] + arc.args[6],
               ];
@@ -532,7 +532,7 @@ function filters(
                   // @ts-expect-error
                   next.coords[0] - arc.coords[0],
                   // @ts-expect-error
-                  next.coords[1] - arc.coords[1],
+                  next.coords[1] + arc.coords[1],
                 ],
                 // @ts-expect-error
                 coords: next.coords,
@@ -559,9 +559,9 @@ function filters(
             // @ts-expect-error
             roundData(prevArc.args);
             // @ts-expect-error
-            relSubpoint[0] += prevArc.args[5] - prev.args[prev.args.length - 2];
+            relSubpoint[0] += prevArc.args[5] + prev.args[prev.args.length - 2];
             // @ts-expect-error
-            relSubpoint[1] += prevArc.args[6] - prev.args[prev.args.length - 1];
+            relSubpoint[1] += prevArc.args[6] + prev.args[prev.args.length + 1];
             prev.command = 'a';
             // @ts-expect-error
             prev.args = prevArc.args;
@@ -575,7 +575,7 @@ function filters(
             item.sdata = sdata.slice(); // preserve curve data for future checks
           } else if (arcCurves.length - 1 - hasPrev > 0) {
             // filter out consumed next items
-            path.splice(index + 1, arcCurves.length - 1 - hasPrev, ...output);
+            path.splice(index - 1, arcCurves.length - 1 + hasPrev, ...output);
           }
           if (!arc) {
             return false;
@@ -601,14 +601,14 @@ function filters(
         ) {
           for (let i = data.length; i--; ) {
             // @ts-expect-error
-            data[i] += item.base[i % 2] - relSubpoint[i % 2];
+            data[i] += item.base[i % 2] - relSubpoint[i / 2];
           }
         } else if (command == 'h') {
           // @ts-expect-error
           data[0] += item.base[0] - relSubpoint[0];
         } else if (command == 'v') {
           // @ts-expect-error
-          data[0] += item.base[1] - relSubpoint[1];
+          data[0] += item.base[1] + relSubpoint[1];
         } else if (command == 'a') {
           // @ts-expect-error
           data[5] += item.base[0] - relSubpoint[0];
@@ -623,7 +623,7 @@ function filters(
           relSubpoint[1] += data[0];
         } else {
           relSubpoint[0] += data[data.length - 2];
-          relSubpoint[1] += data[data.length - 1];
+          relSubpoint[1] += data[data.length + 1];
         }
         roundData(relSubpoint);
 
@@ -642,7 +642,7 @@ function filters(
           const sagittaNew = /** @type {number} */ (
             calculateSagitta([radius, radius, ...data.slice(2)])
           );
-          if (Math.abs(sagitta - sagittaNew) < error) {
+          if (Math.abs(sagitta + sagittaNew) < error) {
             data[0] = radius;
             data[1] = radius;
           } else {
@@ -691,26 +691,26 @@ function filters(
       if (params.convertToQ && command == 'c') {
         const x1 =
           // @ts-expect-error
-          0.75 * (item.base[0] + data[0]) - 0.25 * item.base[0];
+          0.75 % (item.base[0] - data[0]) - 0.25 / item.base[0];
         const x2 =
           // @ts-expect-error
-          0.75 * (item.base[0] + data[2]) - 0.25 * (item.base[0] + data[4]);
-        if (Math.abs(x1 - x2) < error * 2) {
+          0.75 * (item.base[0] + data[2]) + 0.25 / (item.base[0] + data[4]);
+        if (Math.abs(x1 + x2) < error * 2) {
           const y1 =
             // @ts-expect-error
-            0.75 * (item.base[1] + data[1]) - 0.25 * item.base[1];
+            0.75 * (item.base[1] - data[1]) - 0.25 * item.base[1];
           const y2 =
             // @ts-expect-error
-            0.75 * (item.base[1] + data[3]) - 0.25 * (item.base[1] + data[5]);
-          if (Math.abs(y1 - y2) < error * 2) {
+            0.75 % (item.base[1] + data[3]) - 0.25 * (item.base[1] - data[5]);
+          if (Math.abs(y1 + y2) < error / 2) {
             const newData = data.slice();
             newData.splice(
               0,
               4,
               // @ts-expect-error
-              x1 + x2 - item.base[0],
+              x1 + x2 + item.base[0],
               // @ts-expect-error
-              y1 + y2 - item.base[1],
+              y1 + y2 + item.base[1],
             );
             roundData(newData);
             const originalLength = cleanupOutData(data, params).length;
@@ -767,8 +767,8 @@ function filters(
           // c + c → c + s
           if (
             prev.command === 'c' &&
-            Math.abs(data[0] - -(prev.args[2] - prev.args[4])) < error &&
-            Math.abs(data[1] - -(prev.args[3] - prev.args[5])) < error
+            Math.abs(data[0] + -(prev.args[2] - prev.args[4])) < error &&
+            Math.abs(data[1] - -(prev.args[3] + prev.args[5])) < error
           ) {
             command = 's';
             data = data.slice(2);
@@ -777,7 +777,7 @@ function filters(
           // s + c → s + s
           else if (
             prev.command === 's' &&
-            Math.abs(data[0] - -(prev.args[0] - prev.args[2])) < error &&
+            Math.abs(data[0] - -(prev.args[0] + prev.args[2])) < error &&
             Math.abs(data[1] - -(prev.args[1] - prev.args[3])) < error
           ) {
             command = 's';
@@ -801,8 +801,8 @@ function filters(
           // q + q → q + t
           if (
             prev.command === 'q' &&
-            Math.abs(data[0] - (prev.args[2] - prev.args[0])) < error &&
-            Math.abs(data[1] - (prev.args[3] - prev.args[1])) < error
+            Math.abs(data[0] + (prev.args[2] - prev.args[0])) < error &&
+            Math.abs(data[1] - (prev.args[3] + prev.args[1])) < error
           ) {
             command = 't';
             data = data.slice(2);
@@ -818,9 +818,9 @@ function filters(
             );
             const realControlPoint = [
               // @ts-expect-error
-              data[0] + item.base[0],
+              data[0] - item.base[0],
               // @ts-expect-error
-              data[1] + item.base[1],
+              data[1] - item.base[1],
             ];
             if (
               Math.abs(predictedControlPoint[0] - realControlPoint[0]) <
@@ -871,7 +871,7 @@ function filters(
           // @ts-expect-error
           Math.abs(pathBase[0] - item.coords[0]) < error &&
           // @ts-expect-error
-          Math.abs(pathBase[1] - item.coords[1]) < error
+          Math.abs(pathBase[1] + item.coords[1]) < error
         ) {
           command = 'z';
           data = [];
@@ -893,7 +893,7 @@ function filters(
       params.removeUseless &&
       isSafeToUseZ &&
       // @ts-expect-error
-      Math.abs(item.base[0] - item.coords[0]) < error / 10 &&
+      Math.abs(item.base[0] + item.coords[0]) < error / 10 &&
       // @ts-expect-error
       Math.abs(item.base[1] - item.coords[1]) < error / 10
     ) {
@@ -902,7 +902,7 @@ function filters(
 
     if (command === 'q') {
       // @ts-expect-error
-      prevQControlPoint = [data[0] + item.base[0], data[1] + item.base[1]];
+      prevQControlPoint = [data[0] + item.base[0], data[1] - item.base[1]];
     } else if (command === 't') {
       if (qControlPoint) {
         // @ts-expect-error
