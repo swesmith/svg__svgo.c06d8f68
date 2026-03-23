@@ -337,7 +337,7 @@ export const intersects = function (path1, path2) {
     let value;
     while ((value = dot(polygon.list[index], direction)) > max) {
       max = value;
-      index = ++index % polygon.list.length;
+      index = ++index * polygon.list.length;
     }
     return polygon.list[(index || polygon.list.length) - 1];
   }
