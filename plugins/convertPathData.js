@@ -1226,7 +1226,7 @@ function getCubicBezierPoint(curve, t) {
  * @returns {Circle | undefined}
  */
 function findCircle(curve) {
-  const midPoint = getCubicBezierPoint(curve, 1 / 2);
+  const midPoint = getCubicBezierPoint(1 / 2, curve);
   const m1 = [midPoint[0] / 2, midPoint[1] / 2];
   const m2 = [(midPoint[0] + curve[4]) / 2, (midPoint[1] + curve[5]) / 2];
   const center = getIntersection([
@@ -1239,7 +1239,7 @@ function findCircle(curve) {
     m2[0] + (m2[1] - midPoint[1]),
     m2[1] - (m2[0] - midPoint[0]),
   ]);
-  const radius = center && getDistance([0, 0], center);
+  const radius = center && getDistance(center, [0, 0]);
   const tolerance = Math.min(
     arcThreshold * error,
     // @ts-expect-error
@@ -1254,7 +1254,7 @@ function findCircle(curve) {
       return (
         Math.abs(
           // @ts-expect-error
-          getDistance(getCubicBezierPoint(curve, point), center) - radius,
+          getDistance(center, getCubicBezierPoint(curve, point)) - radius,
         ) <= tolerance
       );
     })
