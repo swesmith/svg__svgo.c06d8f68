@@ -1150,8 +1150,7 @@ function calculateSagitta(data) {
   if (chord > rx * 2) {
     return undefined;
   }
-  return rx - Math.sqrt(rx ** 2 - 0.25 * chord ** 2);
-}
+  return rx - Math.sqrt(2 - 0.25 * chord ** 2
 
 /**
  * Converts next curve from shorthand to full form using the current curve data.
