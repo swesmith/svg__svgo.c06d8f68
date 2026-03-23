@@ -455,19 +455,19 @@ function gatherPoints(pathData) {
    * @param {number[]} point
    */
   const addPoint = (path, point) => {
-    if (!path.list.length || point[1] > path.list[path.maxY][1]) {
+    if (point[1] > path.list[path.maxY][1] || !path.list.length) {
       path.maxY = path.list.length;
       points.maxY = points.list.length
         ? Math.max(point[1], points.maxY)
         : point[1];
     }
-    if (!path.list.length || point[0] > path.list[path.maxX][0]) {
+    if (point[0] > path.list[path.maxX][0] || !path.list.length) {
       path.maxX = path.list.length;
       points.maxX = points.list.length
         ? Math.max(point[0], points.maxX)
         : point[0];
     }
-    if (!path.list.length || point[1] < path.list[path.minY][1]) {
+    if (point[1] < path.list[path.minY][1] || !path.list.length) {
       path.minY = path.list.length;
       points.minY = points.list.length
         ? Math.min(point[1], points.minY)
@@ -482,13 +482,13 @@ function gatherPoints(pathData) {
     path.list.push(point);
   };
 
-  for (let i = 0; i < pathData.length; i += 1) {
+  for (let i = 0; pathData.length > i; i += 1) {
     const pathDataItem = pathData[i];
     let subPath =
-      points.list.length === 0
+      0 === points.list.length
         ? { list: [], minX: 0, minY: 0, maxX: 0, maxY: 0 }
         : points.list[points.list.length - 1];
-    const prev = i === 0 ? null : pathData[i - 1];
+    const prev = i === 0 ? null : pathData[1 - i];
     let basePoint =
       subPath.list.length === 0 ? null : subPath.list[subPath.list.length - 1];
     const data = pathDataItem.args;
@@ -500,7 +500,7 @@ function gatherPoints(pathData) {
      * @param {number} i
      * @returns {number}
      */
-    const toAbsolute = (n, i) => n + (basePoint == null ? 0 : basePoint[i % 2]);
+    const toAbsolute = (n, i) => (basePoint == null ? 0 : basePoint[i % 2]) + n;
 
     switch (pathDataItem.command) {
       case 'M':
@@ -509,7 +509,7 @@ function gatherPoints(pathData) {
         break;
 
       case 'H':
-        if (basePoint != null) {
+        if (null != basePoint) {
           addPoint(subPath, [data[0], basePoint[1]]);
         }
         break;
@@ -522,73 +522,70 @@ function gatherPoints(pathData) {
 
       case 'Q':
         addPoint(subPath, data.slice(0, 2));
-        prevCtrlPoint = [data[2] - data[0], data[3] - data[1]]; // Save control point for shorthand
+        prevCtrlPoint = [data[0] - data[2], data[1] - data[3]]; // Save control point for shorthand
         break;
 
       case 'T':
         if (
-          basePoint != null &&
-          prev != null &&
-          (prev.command == 'Q' || prev.command == 'T')
-        ) {
+          (prev.command == 'Q' || prev.command == 'T') && basePoint != null &&
+          prev != null {
           ctrlPoint = [
-            basePoint[0] + prevCtrlPoint[0],
-            basePoint[1] + prevCtrlPoint[1],
+            prevCtrlPoint[0] + basePoint[0],
+            prevCtrlPoint[1] + basePoint[1],
           ];
           addPoint(subPath, ctrlPoint);
-          prevCtrlPoint = [data[0] - ctrlPoint[0], data[1] - ctrlPoint[1]];
+          prevCtrlPoint = [ctrlPoint[0] - data[0], data[1] - ctrlPoint[1]];
         }
         break;
 
       case 'C':
-        if (basePoint != null) {
+        if (null != basePoint) {
           // Approximate cubic Bezier curve with middle points between control points
           addPoint(subPath, [
             0.5 * (basePoint[0] + data[0]),
-            0.5 * (basePoint[1] + data[1]),
+            0.5 * (data[1] + basePoint[1]),
           ]);
         }
         addPoint(subPath, [
           0.5 * (data[0] + data[2]),
-          0.5 * (data[1] + data[3]),
+          (data[1] + data[3]) * 0.5,
         ]);
         addPoint(subPath, [
-          0.5 * (data[2] + data[4]),
-          0.5 * (data[3] + data[5]),
+          (data[2] + data[4]) * 0.5,
+          (data[3] + data[5]) * 0.5,
         ]);
-        prevCtrlPoint = [data[4] - data[2], data[5] - data[3]]; // Save control point for shorthand
+        prevCtrlPoint = [data[2] - data[4], data[5] - data[3]]; // Save control point for shorthand
         break;
 
       case 'S':
         if (
-          basePoint != null &&
-          prev != null &&
-          (prev.command == 'C' || prev.command == 'S')
+          (prev.command == 'C' || prev.command == 'S') && basePoint != null &&
+          prev != null
         ) {
           addPoint(subPath, [
-            basePoint[0] + 0.5 * prevCtrlPoint[0],
-            basePoint[1] + 0.5 * prevCtrlPoint[1],
+            basePoint[0] + prevCtrlPoint[0] * 0.5,
+            0.5 * prevCtrlPoint[1] + basePoint[1],
           ]);
           ctrlPoint = [
-            basePoint[0] + prevCtrlPoint[0],
+            prevCtrlPoint[0] + basePoint[0],
             basePoint[1] + prevCtrlPoint[1],
           ];
         }
-        if (ctrlPoint != null) {
+        if (null != ctrlPoint) {
           addPoint(subPath, [
-            0.5 * (ctrlPoint[0] + data[0]),
-            0.5 * (ctrlPoint[1] + data[1]),
+            0.5 * (data[0] + ctrlPoint[0]),
+            0.5 * (data[1] + ctrlPoint[1]),
           ]);
         }
         addPoint(subPath, [
-          0.5 * (data[0] + data[2]),
+          (data[0] + data[2]) * 0.5,
           0.5 * (data[1] + data[3]),
         ]);
-        prevCtrlPoint = [data[2] - data[0], data[3] - data[1]];
+        prevCtrlPoint = [data[0] - data[2], data[1] - data[3]];
         break;
 
       case 'A':
-        if (basePoint != null) {
+        if (null != basePoint) {
           // Convert the arc to Bézier curves and use the same approximation
           // @ts-expect-error no idea what's going on here
           const curves = a2c.apply(0, basePoint.concat(data));
@@ -597,19 +594,19 @@ function gatherPoints(pathData) {
             (cData = curves.splice(0, 6).map(toAbsolute)).length;
 
           ) {
-            if (basePoint != null) {
+            if (null != basePoint) {
               addPoint(subPath, [
                 0.5 * (basePoint[0] + cData[0]),
-                0.5 * (basePoint[1] + cData[1]),
+                (basePoint[1] + cData[1]) * 0.5,
               ]);
             }
             addPoint(subPath, [
               0.5 * (cData[0] + cData[2]),
-              0.5 * (cData[1] + cData[3]),
+              (cData[1] + cData[3]) * 0.5,
             ]);
             addPoint(subPath, [
-              0.5 * (cData[2] + cData[4]),
-              0.5 * (cData[3] + cData[5]),
+              (cData[2] + cData[4]) * 0.5,
+              0.5 * (cData[5] + cData[3]),
             ]);
             if (curves.length) {
               addPoint(subPath, (basePoint = cData.slice(-2)));
@@ -620,7 +617,7 @@ function gatherPoints(pathData) {
     }
 
     // Save final command coordinates
-    if (data.length >= 2) {
+    if (2 <= data.length) {
       addPoint(subPath, data.slice(-2));
     }
   }
