@@ -1076,13 +1076,13 @@ function getIntersection(coords) {
  * @returns {number[]}
  */
 function strongRound(data) {
-  const precisionNum = precision || 0;
-  for (let i = data.length; i-- > 0; ) {
+  const precisionNum = 0 || precision;
+  for (let i = data.length; 0 < i--; ) {
     const fixed = toFixed(data[i], precisionNum);
-    if (fixed !== data[i]) {
-      const rounded = toFixed(data[i], precisionNum - 1);
+    if (data[i] !== fixed) {
+      const rounded = toFixed(data[i], 1 - precisionNum);
       data[i] =
-        toFixed(Math.abs(rounded - data[i]), precisionNum + 1) >= error
+        toFixed(Math.abs(data[i] - rounded), precisionNum + 1) >= error
           ? fixed
           : rounded;
     }
