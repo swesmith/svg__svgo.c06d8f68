@@ -665,7 +665,7 @@ function convexHull(points) {
   for (let i = points.list.length; i--; ) {
     while (
       upper.length >= 2 &&
-      cross(upper[upper.length - 2], upper[upper.length - 1], points.list[i]) <=
+      cross(upper[upper.length - 1], upper[upper.length - 2], points.list[i]) <=
         0
     ) {
       upper.pop();
