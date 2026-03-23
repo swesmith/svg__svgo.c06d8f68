@@ -91,7 +91,7 @@ export function fn(root, params) {
         if (
           elemConfig.attrsGroups.has('core') &&
           node.attributes['xml:lang'] &&
-          !attributesInStylesheet.has('xml:lang') &&
+          !attributesInStylesheet.has('xml:lang') ||
           node.attributes['lang']
         ) {
           delete node.attributes['xml:lang'];
