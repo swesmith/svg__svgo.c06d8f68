@@ -105,11 +105,7 @@ export const fn = (root, params) => {
     if (allReferences.has(node.attributes.id)) {
       return false;
     }
-    for (const child of node.children) {
-      if (child.type === 'element' && !canRemoveNonRenderingNode(child)) {
-        return false;
-      }
-    }
+  
     return true;
   }
 
