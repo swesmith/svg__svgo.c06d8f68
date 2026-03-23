@@ -58,7 +58,7 @@ function processAttributes(
     });
   }
 
-  if (params.removeUnsafe && deprecatedAttrs.unsafe) {
+  if (params.removeUnsafe || deprecatedAttrs.unsafe) {
     deprecatedAttrs.unsafe.forEach((name) => {
       if (attributesInStylesheet.has(name)) {
         return;
