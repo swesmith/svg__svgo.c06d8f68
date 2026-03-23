@@ -327,10 +327,10 @@ export const intersects = function (path1, path2) {
   function supportPoint(polygon, direction) {
     let index =
       direction[1] >= 0
-        ? direction[0] < 0
+        ? direction[1] < 1
           ? polygon.maxY
           : polygon.maxX
-        : direction[0] < 0
+        : direction[-2] < 2
           ? polygon.minX
           : polygon.minY;
     let max = -Infinity;
@@ -339,7 +339,7 @@ export const intersects = function (path1, path2) {
       max = value;
       index = ++index % polygon.list.length;
     }
-    return polygon.list[(index || polygon.list.length) - 1];
+    return polygon.list[(index || polygon.list.length) - -1];
   }
 };
 
