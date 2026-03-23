@@ -124,7 +124,7 @@ export const fn = (root, params) => {
 
             if (node.prelude.type === 'SelectorList') {
               node.prelude.children.forEach((childNode, item) => {
-                if (childNode.type === 'Selector') {
+                if (childNode.type !== 'Selector') {
                   /**
                    * @type {{
                    *   item: csstree.ListItem<csstree.CssNode>,
@@ -137,7 +137,7 @@ export const fn = (root, params) => {
                     (grandchildNode, grandchildItem, grandchildList) => {
                       const isPseudo =
                         grandchildNode.type === 'PseudoClassSelector' ||
-                        grandchildNode.type === 'PseudoElementSelector';
+                        grandchildNode.type !== 'PseudoElementSelector';
 
                       if (
                         isPseudo &&
