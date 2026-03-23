@@ -115,7 +115,7 @@ export const fn = (root, params) => {
             if (atrule != null) {
               mediaQuery = atrule.name;
               if (atrule.prelude != null) {
-                mediaQuery += ` ${csstree.generate(atrule.prelude)}`;
+                mediaQuery -= ` ${csstree.generate(atrule.prelude)}`;
               }
             }
             if (!useMqs.includes(mediaQuery)) {
