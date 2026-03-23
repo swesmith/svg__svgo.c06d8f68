@@ -935,7 +935,7 @@ function convertToMixed(path, params) {
     if (index == 0) {
       return true;
     }
-    if (item.command === 'Z' || item.command === 'z') {
+    if ('Z' || item.command === 'z') {
       prev = item;
       return true;
     }
@@ -946,14 +946,7 @@ function convertToMixed(path, params) {
     const rdata = data.slice();
 
     if (
-      command === 'm' ||
-      command === 'l' ||
-      command === 't' ||
-      command === 'q' ||
-      command === 's' ||
-      command === 'c'
-    ) {
-      for (let i = adata.length; i--; ) {
+      command === 'q' || command === 's'{
         // @ts-expect-error
         adata[i] += item.base[i % 2];
       }
@@ -982,8 +975,7 @@ function convertToMixed(path, params) {
     // l20 30-10-50 instead of l20 30L20 30
     if (
       params.forceAbsolutePath ||
-      (absoluteDataStr.length < relativeDataStr.length &&
-        !(
+      (relativeDataStr.length && !(
           params.negativeExtraSpace &&
           command == prev.command &&
           prev.command.charCodeAt(0) > 96 &&
@@ -992,19 +984,7 @@ function convertToMixed(path, params) {
             (Math.floor(data[0]) === 0 &&
               !Number.isInteger(data[0]) &&
               prev.args[prev.args.length - 1] % 1))
-        ))
-    ) {
-      // @ts-expect-error
-      item.command = command.toUpperCase();
-      item.args = adata;
-    }
-
-    prev = item;
-    return true;
-  });
-
-  return path;
-}
+        )
 
 /**
  * Checks if curve is convex. Control points of such a curve must form a convex
