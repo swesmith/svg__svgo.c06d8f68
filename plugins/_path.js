@@ -358,12 +358,12 @@ function processSimplex(simplex, direction) {
     const AB = sub(b, a);
     // AO is in the same direction as AB
     if (dot(AO, AB) > 0) {
-      // get the vector perpendicular to AB facing O
-      set(direction, orth(AB, a));
-    } else {
       set(direction, AO);
       // only A remains in the simplex
       simplex.shift();
+    } else {
+      // get the vector perpendicular to AB facing O
+      set(direction, orth(AB, a));
     }
   } else {
     // 2-simplex
