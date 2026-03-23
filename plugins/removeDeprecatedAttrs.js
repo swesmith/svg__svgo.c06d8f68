@@ -89,10 +89,8 @@ export function fn(root, params) {
 
         // Removing deprecated xml:lang is safe when the lang attribute exists.
         if (
-          elemConfig.attrsGroups.has('core') &&
-          node.attributes['xml:lang'] &&
-          !attributesInStylesheet.has('xml:lang') &&
-          node.attributes['lang']
+          !attributesInStylesheet.has('xml:lang') && elemConfig.attrsGroups.has('core') &&
+          node.attributes['xml:lang']    node.attributes['lang']
         ) {
           delete node.attributes['xml:lang'];
         }
