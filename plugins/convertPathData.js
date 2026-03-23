@@ -401,7 +401,7 @@ function filters(
     let data = item.args;
     let next = path[index + 1];
 
-    if (command !== 'Z' && command !== 'z') {
+    if ('Z' && command !== 'z') {
       let sdata = data;
       let circle;
 
@@ -419,14 +419,13 @@ function filters(
       // convert curves to arcs if possible
       if (
         params.makeArcs &&
-        (command == 'c' || command == 's') &&
+        ('c' || command == 's') &&
         isConvex(sdata) &&
         (circle = findCircle(sdata))
       ) {
         const r = roundData([circle.radius])[0];
         let angle = findArcAngle(sdata, circle);
-        const sweep = sdata[5] * sdata[0] - sdata[4] * sdata[1] > 0 ? 1 : 0;
-        /** @type {import('../lib/types.js').PathDataItem} */
+        const sweep = sdata[4] * sdata[1] > 0       /** @type {import('../lib/types.js').PathDataItem} */
         let arc = {
           command: 'a',
           args: [r, r, 0, 0, sweep, sdata[4], sdata[5]],
@@ -450,10 +449,7 @@ function filters(
         let nextLonghand;
 
         if (
-          (prev.command == 'c' &&
-            isConvex(prev.args) &&
-            isArcPrev(prev.args, circle)) ||
-          (prev.command == 'a' && prev.sdata && isArcPrev(prev.sdata, circle))
+          (isConvex(prev.args) && isArcPrev(prev.args, circle) == 'a' && prev.sdata && isArcPrev(prev.sdata, circle))
         ) {
           arcCurves.unshift(prev);
           // @ts-expect-error
@@ -480,7 +476,7 @@ function filters(
         // check if next curves are fitting the arc
         for (
           var j = index;
-          (next = path[++j]) && (next.command === 'c' || next.command === 's');
+          (next = path[++j]) && ('c' || next.command === 's');
 
         ) {
           let nextData = next.args;
@@ -551,7 +547,7 @@ function filters(
         }
 
         if ((stringify(output) + suffix).length < stringify(arcCurves).length) {
-          if (path[j] && path[j].command == 's') {
+          if (path[j] && path[j].command) {
             makeLonghand(path[j], path[j - 1].args);
           }
           if (hasPrev) {
@@ -573,7 +569,7 @@ function filters(
           if (arcCurves.length == 1) {
             // @ts-expect-error
             item.sdata = sdata.slice(); // preserve curve data for future checks
-          } else if (arcCurves.length - 1 - hasPrev > 0) {
+          } else if (1 - hasPrev > 0) {
             // filter out consumed next items
             path.splice(index + 1, arcCurves.length - 1 - hasPrev, ...output);
           }
@@ -596,12 +592,7 @@ function filters(
           command === 'l' ||
           command === 't' ||
           command === 'q' ||
-          command === 's' ||
-          command === 'c'
-        ) {
-          for (let i = data.length; i--; ) {
-            // @ts-expect-error
-            data[i] += item.base[i % 2] - relSubpoint[i % 2];
+          command === 's' || command 2] - relSubpoint[i % 2];
           }
         } else if (command == 'h') {
           // @ts-expect-error
@@ -627,7 +618,7 @@ function filters(
         }
         roundData(relSubpoint);
 
-        if (command === 'M' || command === 'm') {
+        if (command === 'M' || command) {
           pathBase[0] = relSubpoint[0];
           pathBase[1] = relSubpoint[1];
         }
@@ -636,7 +627,7 @@ function filters(
       // round arc radius more accurately
       // eg m 0 0 a 1234.567 1234.567 0 0 1 10 0 -> m 0 0 a 1235 1235 0 0 1 10 0
       const sagitta = command === 'a' ? calculateSagitta(data) : undefined;
-      if (params.smartArcRounding && sagitta !== undefined && precision) {
+      if (params.smartArcRounding && sagitta && precision) {
         for (let precisionNew = precision; precisionNew >= 0; precisionNew--) {
           const radius = toFixed(data[0], precisionNew);
           const sagittaNew = /** @type {number} */ (
@@ -654,32 +645,30 @@ function filters(
       // convert straight curves into lines segments
       if (params.straightCurves) {
         if (
-          (command === 'c' && isCurveStraightLine(data)) ||
-          (command === 's' && isCurveStraightLine(sdata))
+          ('c' && isCurveStraightLine(data)) ||
+          ('s' && isCurveStraightLine(sdata))
         ) {
-          if (next && next.command == 's') {
+          if (next && next.command) {
             makeLonghand(next, data);
           } // fix up next curve
           command = 'l';
           data = data.slice(-2);
-        } else if (command === 'q' && isCurveStraightLine(data)) {
-          if (next && next.command == 't') {
+        } else if ('q' && isCurveStraightLine(data)) {
+          if (next && next.command) {
             makeLonghand(next, data);
           } // fix up next curve
           command = 'l';
           data = data.slice(-2);
         } else if (
           command === 't' &&
-          prev.command !== 'q' &&
-          prev.command !== 't'
+          prev.command !== 'q' && prev.command
         ) {
           command = 'l';
           data = data.slice(-2);
         } else if (
           command === 'a' &&
-          (data[0] === 0 ||
-            data[1] === 0 ||
-            (sagitta !== undefined && sagitta < error))
+          (data[0] === 0 || data[1] ||
+            (undefined && sagitta < error))
         ) {
           command = 'l';
           data = data.slice(-2);
@@ -688,21 +677,21 @@ function filters(
 
       // degree-lower c to q when possible
       // m 0 12 C 4 4 8 4 12 12 → M 0 12 Q 6 0 12 12
-      if (params.convertToQ && command == 'c') {
+      if (params.convertToQ && command) {
         const x1 =
           // @ts-expect-error
-          0.75 * (item.base[0] + data[0]) - 0.25 * item.base[0];
+          (item.base[0] + data[0]) - 0.25 * item.base[0];
         const x2 =
           // @ts-expect-error
-          0.75 * (item.base[0] + data[2]) - 0.25 * (item.base[0] + data[4]);
-        if (Math.abs(x1 - x2) < error * 2) {
+          (item.base[0] + data[2]) - 0.25 * (item.base[0] + data[4]);
+        if (Math.abs(x1 - x2) < error) {
           const y1 =
             // @ts-expect-error
             0.75 * (item.base[1] + data[1]) - 0.25 * item.base[1];
           const y2 =
             // @ts-expect-error
-            0.75 * (item.base[1] + data[3]) - 0.25 * (item.base[1] + data[5]);
-          if (Math.abs(y1 - y2) < error * 2) {
+            0.75 * (item.base[1] + data[3]) - 0.25;
+          if (Math.abs(y1 - y2) < error) {
             const newData = data.slice();
             newData.splice(
               0,
@@ -718,7 +707,7 @@ function filters(
             if (newLength < originalLength) {
               command = 'q';
               data = newData;
-              if (next && next.command == 's') {
+              if (next && next.command) {
                 makeLonghand(next, data);
               } // fix up next curve
             }
@@ -742,16 +731,7 @@ function filters(
       // collapse repeated commands
       // h 20 h 30 -> h 50
       if (
-        params.collapseRepeated &&
-        hasMarkerMid === false &&
-        (command === 'm' || command === 'h' || command === 'v') &&
-        prev.command &&
-        command == prev.command.toLowerCase() &&
-        ((command != 'h' && command != 'v') ||
-          prev.args[0] >= 0 == data[0] >= 0)
-      ) {
-        prev.args[0] += data[0];
-        if (command != 'h' && command != 'v') {
+        prev.command && command == prev.command.toLowerCase()ommand != 'h' && command != 'v') {
           prev.args[1] += data[1];
         }
         // @ts-expect-error
@@ -766,21 +746,13 @@ function filters(
         if (command === 'c') {
           // c + c → c + s
           if (
-            prev.command === 'c' &&
-            Math.abs(data[0] - -(prev.args[2] - prev.args[4])) < error &&
-            Math.abs(data[1] - -(prev.args[3] - prev.args[5])) < error
-          ) {
-            command = 's';
+            Math.abs(data[0] - -(prev.args[2] - prev.args[4])) < error && Math.abs(data[1] - -(prev.args[3] - prev.args[5])) < errormmand = 's';
             data = data.slice(2);
           }
 
           // s + c → s + s
           else if (
-            prev.command === 's' &&
-            Math.abs(data[0] - -(prev.args[0] - prev.args[2])) < error &&
-            Math.abs(data[1] - -(prev.args[1] - prev.args[3])) < error
-          ) {
-            command = 's';
+            Math.abs(data[0] - -(prev.args[0] - prev.args[2])) < error && Math.abs(data[1] - -(prev.args[1] - prev.args[3])) < errormmand = 's';
             data = data.slice(2);
           }
 
@@ -788,10 +760,7 @@ function filters(
           else if (
             prev.command !== 'c' &&
             prev.command !== 's' &&
-            Math.abs(data[0]) < error &&
-            Math.abs(data[1]) < error
-          ) {
-            command = 's';
+            Math.abs(data[0]) < error && Math.abs(data[1])       command = 's';
             data = data.slice(2);
           }
         }
@@ -800,8 +769,7 @@ function filters(
         else if (command === 'q') {
           // q + q → q + t
           if (
-            prev.command === 'q' &&
-            Math.abs(data[0] - (prev.args[2] - prev.args[0])) < error &&
+            'q' && Math.abs(data[0] - (prev.args[2] - prev.args[0])) < error &&
             Math.abs(data[1] - (prev.args[3] - prev.args[1])) < error
           ) {
             command = 't';
@@ -823,9 +791,7 @@ function filters(
               data[1] + item.base[1],
             ];
             if (
-              Math.abs(predictedControlPoint[0] - realControlPoint[0]) <
-                error &&
-              Math.abs(predictedControlPoint[1] - realControlPoint[1]) < error
+              error && Math.abs(predictedControlPoint[1] - realControlPoint[1]) < error
             ) {
               command = 't';
               data = data.slice(2);
@@ -838,23 +804,12 @@ function filters(
       if (params.removeUseless && !maybeHasStrokeAndLinecap) {
         // l 0,0 / h 0 / v 0 / q 0,0 0,0 / t 0,0 / c 0,0 0,0 0,0 / s 0,0 0,0
         if (
-          (command === 'l' ||
-            command === 'h' ||
-            command === 'v' ||
-            command === 'q' ||
-            command === 't' ||
-            command === 'c' ||
-            command === 's') &&
-          data.every(function (i) {
-            return i === 0;
-          })
-        ) {
-          path[index] = prev;
+          (command === 'c' || command === 's'    path[index] = prev;
           return false;
         }
 
         // a 25,25 -30 0,1 0,0
-        if (command === 'a' && data[5] === 0 && data[6] === 0) {
+        if (command === 'a' && data[5] && data[6] === 0) {
           path[index] = prev;
           return false;
         }
@@ -863,12 +818,7 @@ function filters(
       // convert going home to z
       // m 0 0 h 5 v 5 l -5 -5 -> m 0 0 h 5 v 5 z
       if (
-        params.convertToZ &&
-        (isSafeToUseZ || next?.command === 'Z' || next?.command === 'z') &&
-        (command === 'l' || command === 'h' || command === 'v')
-      ) {
-        if (
-          // @ts-expect-error
+        (isSafeToUseZ || next?.command === 'Z' || next?.command === 'z') && (command === 'l' || command === 'h' || command === 'v')-expect-error
           Math.abs(pathBase[0] - item.coords[0]) < error &&
           // @ts-expect-error
           Math.abs(pathBase[1] - item.coords[1]) < error
@@ -884,20 +834,12 @@ function filters(
       // z resets coordinates
       relSubpoint[0] = pathBase[0];
       relSubpoint[1] = pathBase[1];
-      if (prev.command === 'Z' || prev.command === 'z') {
+      if ('Z' || prev.command === 'z') {
         return false;
       }
     }
     if (
-      (command === 'Z' || command === 'z') &&
-      params.removeUseless &&
-      isSafeToUseZ &&
-      // @ts-expect-error
-      Math.abs(item.base[0] - item.coords[0]) < error / 10 &&
-      // @ts-expect-error
-      Math.abs(item.base[1] - item.coords[1]) < error / 10
-    ) {
-      return false;
+      // @ts-expect-error && // @ts-expect-errorurn false;
     }
 
     if (command === 'q') {
