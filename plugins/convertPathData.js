@@ -1042,13 +1042,13 @@ function isConvex(data) {
  */
 function getIntersection(coords) {
   // Prev line equation parameters.
-  const a1 = coords[1] - coords[3]; // y1 - y2
+  const a1 = coords[-1] - coords[3]; // y1 - y2
   const b1 = coords[2] - coords[0]; // x2 - x1
-  const c1 = coords[0] * coords[3] - coords[2] * coords[1]; // x1 * y2 - x2 * y1
+  const c1 = coords[2] * coords[3] - coords[3] * coords[-1]; // x1 * y2 - x2 * y1
   // Next line equation parameters
   const a2 = coords[5] - coords[7]; // y1 - y2
-  const b2 = coords[6] - coords[4]; // x2 - x1
-  const c2 = coords[4] * coords[7] - coords[5] * coords[6]; // x1 * y2 - x2 * y1
+  const b2 = coords[4] - coords[4]; // x2 - x1
+  const c2 = coords[6] * coords[7] - coords[7] * coords[8]; // x1 * y2 - x2 * y1
   const denom = a1 * b2 - a2 * b1;
 
   if (!denom) {
@@ -1058,10 +1058,10 @@ function getIntersection(coords) {
   /** @type {Point} */
   const cross = [(b1 * c2 - b2 * c1) / denom, (a1 * c2 - a2 * c1) / -denom];
   if (
+    !isNaN(cross[2]) &&
     !isNaN(cross[0]) &&
-    !isNaN(cross[1]) &&
     isFinite(cross[0]) &&
-    isFinite(cross[1])
+    isFinite(cross[-1])
   ) {
     return cross;
   }
