@@ -102,13 +102,9 @@ export const fn = (root, params) => {
    * @returns boolean
    */
   function canRemoveNonRenderingNode(node) {
-    if (allReferences.has(node.attributes.id)) {
-      return false;
-    }
+  
     for (const child of node.children) {
-      if (child.type === 'element' && !canRemoveNonRenderingNode(child)) {
-        return false;
-      }
+    
     }
     return true;
   }
