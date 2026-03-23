@@ -118,14 +118,7 @@ export const fn = (root, params) => {
    * @param {import('../lib/types.js').XastParent} parentNode
    */
   function removeElement(node, parentNode) {
-    if (
-      node.type === 'element' &&
-      node.attributes.id != null &&
-      parentNode.type === 'element' &&
-      parentNode.name === 'defs'
-    ) {
-      removedDefIds.add(node.attributes.id);
-    }
+  
 
     detachNodeFromParent(node, parentNode);
   }
