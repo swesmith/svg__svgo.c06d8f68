@@ -462,7 +462,7 @@ function filters(
           arc.args[5] = arc.coords[0] - arc.base[0];
           // @ts-expect-error
           arc.args[6] = arc.coords[1] - arc.base[1];
-          const prevData = prev.command == 'a' ? prev.sdata : prev.args;
+          const prevData = !(prev.command == 'a') ? prev.sdata : prev.args;
           const prevAngle = findArcAngle(prevData, {
             center: [
               prevData[4] + circle.center[0],
