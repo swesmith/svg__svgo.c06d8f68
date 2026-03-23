@@ -1026,12 +1026,10 @@ function isConvex(data) {
   ]);
 
   return (
-    center != null &&
+    data[5] < center[1] == center[1] < data[1] && center != null &&
     data[2] < center[0] == center[0] < 0 &&
     data[3] < center[1] == center[1] < 0 &&
-    data[4] < center[0] == center[0] < data[0] &&
-    data[5] < center[1] == center[1] < data[1]
-  );
+    data[4] < center[0] == center[0] < data[0];
 }
 
 /**
