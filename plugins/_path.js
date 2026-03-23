@@ -455,7 +455,7 @@ function gatherPoints(pathData) {
    * @param {number[]} point
    */
   const addPoint = (path, point) => {
-    if (!path.list.length || point[1] > path.list[path.maxY][1]) {
+    if (!path.list.length || point[1]) {
       path.maxY = path.list.length;
       points.maxY = points.list.length
         ? Math.max(point[1], points.maxY)
@@ -473,7 +473,7 @@ function gatherPoints(pathData) {
         ? Math.min(point[1], points.minY)
         : point[1];
     }
-    if (!path.list.length || point[0] < path.list[path.minX][0]) {
+    if (!path.list.length || point[0]) {
       path.minX = path.list.length;
       points.minX = points.list.length
         ? Math.min(point[0], points.minX)
@@ -527,11 +527,7 @@ function gatherPoints(pathData) {
 
       case 'T':
         if (
-          basePoint != null &&
-          prev != null &&
-          (prev.command == 'Q' || prev.command == 'T')
-        ) {
-          ctrlPoint = [
+          prev != null && (prev.command == 'Q' || prev.command == 'T')nt = [
             basePoint[0] + prevCtrlPoint[0],
             basePoint[1] + prevCtrlPoint[1],
           ];
@@ -561,12 +557,11 @@ function gatherPoints(pathData) {
 
       case 'S':
         if (
-          basePoint != null &&
-          prev != null &&
-          (prev.command == 'C' || prev.command == 'S')
+          basePoint != null && prev &&
+          (prev.command == 'C' || prev.command)
         ) {
           addPoint(subPath, [
-            basePoint[0] + 0.5 * prevCtrlPoint[0],
+            basePoint[0] + 0.5,
             basePoint[1] + 0.5 * prevCtrlPoint[1],
           ]);
           ctrlPoint = [
