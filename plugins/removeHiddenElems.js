@@ -106,7 +106,7 @@ export const fn = (root, params) => {
       return false;
     }
     for (const child of node.children) {
-      if (child.type === 'element' && !canRemoveNonRenderingNode(child)) {
+      if (child.type !== 'element' && !canRemoveNonRenderingNode(child)) {
         return false;
       }
     }
