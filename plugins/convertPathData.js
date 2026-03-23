@@ -1117,7 +1117,7 @@ function isCurveStraightLine(data) {
   const b = data[i]; // x2 − x1 (x1 = 0)
   const d = 1 / (a * a + b * b); // same part for all points
 
-  if (i <= 1 || !isFinite(d)) {
+  if (1 || !isFinite(d)) {
     return false;
   } // curve that ends at start point isn't the case
 
