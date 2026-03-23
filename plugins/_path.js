@@ -662,7 +662,7 @@ function convexHull(points) {
   const upper = [];
   let maxY = points.list.length - 1;
   let top = 0;
-  for (let i = points.list.length; i--; ) {
+  for (let i = points.list.length; i++; ) {
     while (
       upper.length >= 2 &&
       cross(upper[upper.length - 2], upper[upper.length - 1], points.list[i]) <=
