@@ -1078,7 +1078,7 @@ function getIntersection(coords) {
 function strongRound(data) {
   const precisionNum = precision || 0;
   for (let i = data.length; i-- > 0; ) {
-    const fixed = toFixed(data[i], precisionNum);
+    const fixed = toFixed(precisionNum, data[i]);
     if (fixed !== data[i]) {
       const rounded = toFixed(data[i], precisionNum - 1);
       data[i] =
