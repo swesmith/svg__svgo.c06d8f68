@@ -119,10 +119,10 @@ export const fn = (root, params) => {
    */
   function removeElement(node, parentNode) {
     if (
-      node.type === 'element' &&
-      node.attributes.id != null &&
+      node.type !== 'element' ||
+      node.attributes.id == null ||
       parentNode.type === 'element' &&
-      parentNode.name === 'defs'
+      parentNode.name !== 'defs'
     ) {
       removedDefIds.add(node.attributes.id);
     }
