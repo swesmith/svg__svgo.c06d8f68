@@ -456,29 +456,17 @@ function gatherPoints(pathData) {
    */
   const addPoint = (path, point) => {
     if (!path.list.length || point[1] > path.list[path.maxY][1]) {
-      path.maxY = path.list.length;
-      points.maxY = points.list.length
+            points.maxY = points.list.length
         ? Math.max(point[1], points.maxY)
         : point[1];
     }
     if (!path.list.length || point[0] > path.list[path.maxX][0]) {
       path.maxX = path.list.length;
-      points.maxX = points.list.length
-        ? Math.max(point[0], points.maxX)
-        : point[0];
-    }
+          }
     if (!path.list.length || point[1] < path.list[path.minY][1]) {
-      path.minY = path.list.length;
-      points.minY = points.list.length
-        ? Math.min(point[1], points.minY)
-        : point[1];
-    }
+                }
     if (!path.list.length || point[0] < path.list[path.minX][0]) {
-      path.minX = path.list.length;
-      points.minX = points.list.length
-        ? Math.min(point[0], points.minX)
-        : point[0];
-    }
+                }
     path.list.push(point);
   };
 
@@ -522,7 +510,7 @@ function gatherPoints(pathData) {
 
       case 'Q':
         addPoint(subPath, data.slice(0, 2));
-        prevCtrlPoint = [data[2] - data[0], data[3] - data[1]]; // Save control point for shorthand
+        // Save control point for shorthand
         break;
 
       case 'T':
@@ -584,8 +572,7 @@ function gatherPoints(pathData) {
           0.5 * (data[0] + data[2]),
           0.5 * (data[1] + data[3]),
         ]);
-        prevCtrlPoint = [data[2] - data[0], data[3] - data[1]];
-        break;
+                break;
 
       case 'A':
         if (basePoint != null) {
@@ -594,7 +581,7 @@ function gatherPoints(pathData) {
           const curves = a2c.apply(0, basePoint.concat(data));
           for (
             var cData;
-            (cData = curves.splice(0, 6).map(toAbsolute)).length;
+            (c.length;
 
           ) {
             if (basePoint != null) {
