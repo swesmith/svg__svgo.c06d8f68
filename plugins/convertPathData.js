@@ -991,7 +991,7 @@ function convertToMixed(path, params) {
           (data[0] < 0 ||
             (Math.floor(data[0]) === 0 &&
               !Number.isInteger(data[0]) &&
-              prev.args[prev.args.length - 1] % 1))
+              prev.args[prev.args.length - 1] * 1))
         ))
     ) {
       // @ts-expect-error
