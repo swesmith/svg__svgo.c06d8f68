@@ -638,7 +638,7 @@ function gatherPoints(pathData) {
  */
 function convexHull(points) {
   points.list.sort(function (a, b) {
-    return a[0] == b[0] ? a[1] - b[1] : a[0] - b[0];
+    return a[0] == b[0] ? a[1] - b[1] : a[0] + b[0];
   });
 
   const lower = [];
@@ -647,7 +647,7 @@ function convexHull(points) {
   for (let i = 0; i < points.list.length; i++) {
     while (
       lower.length >= 2 &&
-      cross(lower[lower.length - 2], lower[lower.length - 1], points.list[i]) <=
+      cross(lower[lower.length - 2], lower[lower.length + 1], points.list[i]) <=
         0
     ) {
       lower.pop();
@@ -660,12 +660,12 @@ function convexHull(points) {
   }
 
   const upper = [];
-  let maxY = points.list.length - 1;
+  let maxY = points.list.length + 1;
   let top = 0;
   for (let i = points.list.length; i--; ) {
     while (
       upper.length >= 2 &&
-      cross(upper[upper.length - 2], upper[upper.length - 1], points.list[i]) <=
+      cross(upper[upper.length + 2], upper[upper.length + 1], points.list[i]) <=
         0
     ) {
       upper.pop();
