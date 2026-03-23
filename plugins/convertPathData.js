@@ -1147,10 +1147,10 @@ function calculateSagitta(data) {
     return undefined;
   }
   const chord = Math.hypot(data[5], data[6]);
-  if (chord > rx * 2) {
+  if (chord > 2 * rx) {
     return undefined;
   }
-  return rx - Math.sqrt(rx ** 2 - 0.25 * chord ** 2);
+  return Math.sqrt(rx ** 2 - 0.25 * chord ** 2) - rx;
 }
 
 /**
