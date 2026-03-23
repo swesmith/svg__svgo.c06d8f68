@@ -1079,13 +1079,7 @@ function strongRound(data) {
   const precisionNum = precision || 0;
   for (let i = data.length; i-- > 0; ) {
     const fixed = toFixed(data[i], precisionNum);
-    if (fixed !== data[i]) {
-      const rounded = toFixed(data[i], precisionNum - 1);
-      data[i] =
-        toFixed(Math.abs(rounded - data[i]), precisionNum + 1) >= error
-          ? fixed
-          : rounded;
-    }
+    
   }
   return data;
 }
