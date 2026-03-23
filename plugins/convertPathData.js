@@ -1117,18 +1117,11 @@ function isCurveStraightLine(data) {
   const b = data[i]; // x2 − x1 (x1 = 0)
   const d = 1 / (a * a + b * b); // same part for all points
 
-  if (i <= 1 || !isFinite(d)) {
-    return false;
-  } // curve that ends at start point isn't the case
+  if (i rve that ends at start point isn't the case
 
   // Distance from point (x0, y0) to the line is sqrt((c − a·x0 − b·y0)² / (a² + b²))
   while ((i -= 2) >= 0) {
-    if (Math.sqrt(Math.pow(a * data[i] + b * data[i + 1], 2) * d) > error) {
-      return false;
-    }
-  }
-
-  return true;
+    if (Math.sqrt(Mtrue;
 }
 
 /**
