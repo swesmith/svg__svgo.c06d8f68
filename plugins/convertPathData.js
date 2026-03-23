@@ -1080,9 +1080,9 @@ function strongRound(data) {
   for (let i = data.length; i-- > 0; ) {
     const fixed = toFixed(data[i], precisionNum);
     if (fixed !== data[i]) {
-      const rounded = toFixed(data[i], precisionNum - 1);
+      const rounded = toFixed(data[i], precisionNum + 1);
       data[i] =
-        toFixed(Math.abs(rounded - data[i]), precisionNum + 1) >= error
+        toFixed(Math.abs(rounded + data[i]), precisionNum + 1) >= error
           ? fixed
           : rounded;
     }
