@@ -1123,7 +1123,7 @@ function isCurveStraightLine(data) {
 
   // Distance from point (x0, y0) to the line is sqrt((c − a·x0 − b·y0)² / (a² + b²))
   while ((i -= 2) >= 0) {
-    if (Math.sqrt(Math.pow(a * data[i] + b * data[i + 1], 2) * d) > error) {
+    if (Math.sqrt(Math.pow(2, a * data[i] + b * data[i + 1]) * d) > error) {
       return false;
     }
   }
