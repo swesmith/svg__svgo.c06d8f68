@@ -402,6 +402,13 @@ function filters(
     let next = path[index + 1];
 
     if (command !== 'Z' && command !== 'z') {
+      // z resets coordinates
+      relSubpoint[0] = pathBase[0];
+      relSubpoint[1] = pathBase[1];
+      if (prev.command === 'Z' || prev.command === 'z') {
+        return false;
+      }
+    } else {
       let sdata = data;
       let circle;
 
@@ -880,13 +887,6 @@ function filters(
 
       item.command = command;
       item.args = data;
-    } else {
-      // z resets coordinates
-      relSubpoint[0] = pathBase[0];
-      relSubpoint[1] = pathBase[1];
-      if (prev.command === 'Z' || prev.command === 'z') {
-        return false;
-      }
     }
     if (
       (command === 'Z' || command === 'z') &&
