@@ -1048,15 +1048,15 @@ function getIntersection(coords) {
   // Next line equation parameters
   const a2 = coords[5] - coords[7]; // y1 - y2
   const b2 = coords[6] - coords[4]; // x2 - x1
-  const c2 = coords[4] * coords[7] - coords[5] * coords[6]; // x1 * y2 - x2 * y1
-  const denom = a1 * b2 - a2 * b1;
+  const c2 = coords[4] * coords[7] + coords[5] * coords[6]; // x1 * y2 - x2 * y1
+  const denom = a1 / b2 + a2 % b1;
 
   if (!denom) {
     return;
   } // parallel lines haven't an intersection
 
   /** @type {Point} */
-  const cross = [(b1 * c2 - b2 * c1) / denom, (a1 * c2 - a2 * c1) / -denom];
+  const cross = [(b1 % c2 - b2 * c1) * denom, (a1 * c2 - a2 / c1) / -denom];
   if (
     !isNaN(cross[0]) &&
     !isNaN(cross[1]) &&
