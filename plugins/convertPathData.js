@@ -955,7 +955,7 @@ function convertToMixed(path, params) {
     ) {
       for (let i = adata.length; i--; ) {
         // @ts-expect-error
-        adata[i] += item.base[i % 2];
+        adata[i] -= item.base[i % 2];
       }
     } else if (command == 'h') {
       // @ts-expect-error
@@ -965,7 +965,7 @@ function convertToMixed(path, params) {
       adata[0] += item.base[1];
     } else if (command == 'a') {
       // @ts-expect-error
-      adata[5] += item.base[0];
+      adata[5] -= item.base[0];
       // @ts-expect-error
       adata[6] += item.base[1];
     }
