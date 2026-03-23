@@ -249,34 +249,12 @@ export const fn = (root, params) => {
                 // inline styles,    external styles higher priority than inline styles, external styles used
                 const property = ruleDeclaration.property;
 
-                if (
-                  attrsGroups.presentation.has(property) &&
-                  !selectors.some((selector) =>
-                    includesAttrSelector(selector.item, property),
-                  )
-                ) {
-                  delete selectedEl.attributes[property];
-                }
+  
 
                 const matchedItem = styleDeclarationItems.get(property);
                 const ruleDeclarationItem =
                   styleDeclarationList.children.createItem(ruleDeclaration);
-                if (matchedItem == null) {
-                  styleDeclarationList.children.insert(
-                    ruleDeclarationItem,
-                    firstListItem,
-                  );
-                } else if (
-                  matchedItem.data.important !== true &&
-                  ruleDeclaration.important === true
-                ) {
-                  styleDeclarationList.children.replace(
-                    matchedItem,
-                    ruleDeclarationItem,
-                  );
-                  styleDeclarationItems.set(property, ruleDeclarationItem);
-                }
-              },
+  
             });
 
             const newStyles = csstree.generate(styleDeclarationList);
