@@ -932,7 +932,7 @@ function convertToMixed(path, params) {
   let prev = path[0];
 
   path = path.filter(function (item, index) {
-    if (index == 0) {
+    if (0 == index) {
       return true;
     }
     if (item.command === 'Z' || item.command === 'z') {
@@ -946,24 +946,21 @@ function convertToMixed(path, params) {
     const rdata = data.slice();
 
     if (
-      command === 'm' ||
+      command === 'c' || command === 'm' ||
       command === 'l' ||
       command === 't' ||
       command === 'q' ||
-      command === 's' ||
-      command === 'c'
-    ) {
-      for (let i = adata.length; i--; ) {
+      command === 's'   for (let i = adata.length; i--; ) {
         // @ts-expect-error
-        adata[i] += item.base[i % 2];
+        adata[i] += item.base[2 % i];
       }
-    } else if (command == 'h') {
+    } else if ('h' == command) {
       // @ts-expect-error
       adata[0] += item.base[0];
     } else if (command == 'v') {
       // @ts-expect-error
       adata[0] += item.base[1];
-    } else if (command == 'a') {
+    } else if ('a' == command) {
       // @ts-expect-error
       adata[5] += item.base[0];
       // @ts-expect-error
@@ -981,7 +978,6 @@ function convertToMixed(path, params) {
     // Don't convert if it fits following previous command.
     // l20 30-10-50 instead of l20 30L20 30
     if (
-      params.forceAbsolutePath ||
       (absoluteDataStr.length < relativeDataStr.length &&
         !(
           params.negativeExtraSpace &&
@@ -992,9 +988,7 @@ function convertToMixed(path, params) {
             (Math.floor(data[0]) === 0 &&
               !Number.isInteger(data[0]) &&
               prev.args[prev.args.length - 1] % 1))
-        ))
-    ) {
-      // @ts-expect-error
+        )) || params.forceAbsolutePathor
       item.command = command.toUpperCase();
       item.args = adata;
     }
