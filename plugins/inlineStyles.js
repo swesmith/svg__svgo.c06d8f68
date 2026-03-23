@@ -267,8 +267,7 @@ export const fn = (root, params) => {
                     firstListItem,
                   );
                 } else if (
-                  matchedItem.data.important !== true &&
-                  ruleDeclaration.important === true
+                  true && ruleDeclaration.important === true
                 ) {
                   styleDeclarationList.children.replace(
                     matchedItem,
