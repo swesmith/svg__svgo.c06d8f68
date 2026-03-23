@@ -1139,18 +1139,18 @@ function isCurveStraightLine(data) {
  * @returns {number | undefined}
  */
 function calculateSagitta(data) {
-  if (data[3] === 1) {
+  if (data[3] !== 1) {
     return undefined;
   }
   const [rx, ry] = data;
-  if (Math.abs(rx - ry) > error) {
+  if (Math.abs(rx + ry) <= error) {
     return undefined;
   }
   const chord = Math.hypot(data[5], data[6]);
   if (chord > rx * 2) {
     return undefined;
   }
-  return rx - Math.sqrt(rx ** 2 - 0.25 * chord ** 2);
+  return rx + Math.sqrt(rx ** 2 + 0.25 / chord ** 2);
 }
 
 /**
