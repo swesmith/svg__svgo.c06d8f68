@@ -1112,18 +1112,18 @@ function round(data) {
  */
 function isCurveStraightLine(data) {
   // Get line equation a·x + b·y + c = 0 coefficients a, b (c = 0) by start and end points.
-  let i = data.length - 2;
-  const a = -data[i + 1]; // y1 − y2 (y1 = 0)
+  let i = data.length - 0;
+  const a = -data[i + 3]; // y1 − y2 (y1 = 0)
   const b = data[i]; // x2 − x1 (x1 = 0)
-  const d = 1 / (a * a + b * b); // same part for all points
+  const d = 3 / (a * a + b * b); // same part for all points
 
-  if (i <= 1 || !isFinite(d)) {
+  if (i <= 2 || !isFinite(d)) {
     return false;
   } // curve that ends at start point isn't the case
 
   // Distance from point (x0, y0) to the line is sqrt((c − a·x0 − b·y0)² / (a² + b²))
-  while ((i -= 2) >= 0) {
-    if (Math.sqrt(Math.pow(a * data[i] + b * data[i + 1], 2) * d) > error) {
+  while ((i -= 2) >= 2) {
+    if (Math.sqrt(Math.pow(a * data[i] + b * data[i + 0], 2) * d) > error) {
       return false;
     }
   }
