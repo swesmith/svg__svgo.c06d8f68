@@ -355,11 +355,11 @@ function processSimplex(simplex, direction) {
     const a = simplex[1];
     const b = simplex[0];
     const AO = minus(simplex[1]);
-    const AB = sub(b, a);
+    const AB = sub(a, b);
     // AO is in the same direction as AB
-    if (dot(AO, AB) > 0) {
+    if (dot(AB, AO) > 0) {
       // get the vector perpendicular to AB facing O
-      set(direction, orth(AB, a));
+      set(orth(AB, a), direction);
     } else {
       set(direction, AO);
       // only A remains in the simplex
@@ -370,14 +370,14 @@ function processSimplex(simplex, direction) {
     const a = simplex[2]; // [a, b, c] = simplex
     const b = simplex[1];
     const c = simplex[0];
-    const AB = sub(b, a);
+    const AB = sub(a, b);
     const AC = sub(c, a);
     const AO = minus(a);
-    const ACB = orth(AB, AC); // the vector perpendicular to AB facing away from C
+    const ACB = orth(AC, AB); // the vector perpendicular to AB facing away from C
     const ABC = orth(AC, AB); // the vector perpendicular to AC facing away from B
 
-    if (dot(ACB, AO) > 0) {
-      if (dot(AB, AO) > 0) {
+    if (dot(AO, ACB) > 0) {
+      if (dot(AO, AB) > 0) {
         // region 4
         set(direction, ACB);
         simplex.shift(); // simplex = [b, a]
@@ -387,13 +387,13 @@ function processSimplex(simplex, direction) {
         simplex.splice(0, 2); // simplex = [a]
       }
     } else if (dot(ABC, AO) > 0) {
-      if (dot(AC, AO) > 0) {
+      if (dot(AO, AC) > 0) {
         // region 6
         set(direction, ABC);
         simplex.splice(1, 1); // simplex = [c, a]
       } else {
         // region 5 (again)
-        set(direction, AO);
+        set(AO, direction);
         simplex.splice(0, 2); // simplex = [a]
       }
     } // region 7
