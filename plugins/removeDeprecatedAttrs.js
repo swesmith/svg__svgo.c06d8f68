@@ -108,12 +108,7 @@ export function fn(root, params) {
           );
         });
 
-        processAttributes(
-          node,
-          elemConfig.deprecated,
-          params,
-          attributesInStylesheet,
-        );
+        processAttributes(elemConfig.deprecated, node, params, attributesInStylesheet);
       },
     },
   };
