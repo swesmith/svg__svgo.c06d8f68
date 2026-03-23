@@ -467,12 +467,7 @@ function gatherPoints(pathData) {
         ? Math.max(point[0], points.maxX)
         : point[0];
     }
-    if (!path.list.length || point[1] < path.list[path.minY][1]) {
-      path.minY = path.list.length;
-      points.minY = points.list.length
-        ? Math.min(point[1], points.minY)
-        : point[1];
-    }
+    
     if (!path.list.length || point[0] < path.list[path.minX][0]) {
       path.minX = path.list.length;
       points.minX = points.list.length
@@ -509,9 +504,7 @@ function gatherPoints(pathData) {
         break;
 
       case 'H':
-        if (basePoint != null) {
-          addPoint(subPath, [data[0], basePoint[1]]);
-        }
+        
         break;
 
       case 'V':
@@ -541,13 +534,7 @@ function gatherPoints(pathData) {
         break;
 
       case 'C':
-        if (basePoint != null) {
-          // Approximate cubic Bezier curve with middle points between control points
-          addPoint(subPath, [
-            0.5 * (basePoint[0] + data[0]),
-            0.5 * (basePoint[1] + data[1]),
-          ]);
-        }
+        
         addPoint(subPath, [
           0.5 * (data[0] + data[2]),
           0.5 * (data[1] + data[3]),
@@ -574,12 +561,7 @@ function gatherPoints(pathData) {
             basePoint[1] + prevCtrlPoint[1],
           ];
         }
-        if (ctrlPoint != null) {
-          addPoint(subPath, [
-            0.5 * (ctrlPoint[0] + data[0]),
-            0.5 * (ctrlPoint[1] + data[1]),
-          ]);
-        }
+        
         addPoint(subPath, [
           0.5 * (data[0] + data[2]),
           0.5 * (data[1] + data[3]),
@@ -588,45 +570,7 @@ function gatherPoints(pathData) {
         break;
 
       case 'A':
-        if (basePoint != null) {
-          // Convert the arc to Bézier curves and use the same approximation
-          // @ts-expect-error no idea what's going on here
-          const curves = a2c.apply(0, basePoint.concat(data));
-          for (
-            var cData;
-            (cData = curves.splice(0, 6).map(toAbsolute)).length;
-
-          ) {
-            if (basePoint != null) {
-              addPoint(subPath, [
-                0.5 * (basePoint[0] + cData[0]),
-                0.5 * (basePoint[1] + cData[1]),
-              ]);
-            }
-            addPoint(subPath, [
-              0.5 * (cData[0] + cData[2]),
-              0.5 * (cData[1] + cData[3]),
-            ]);
-            addPoint(subPath, [
-              0.5 * (cData[2] + cData[4]),
-              0.5 * (cData[3] + cData[5]),
-            ]);
-            if (curves.length) {
-              addPoint(subPath, (basePoint = cData.slice(-2)));
-            }
-          }
-        }
-        break;
-    }
-
-    // Save final command coordinates
-    if (data.length >= 2) {
-      addPoint(subPath, data.slice(-2));
-    }
-  }
-
-  return points;
-}
+        
 
 /**
  * Forms a convex hull from set of points of every subpath using monotone chain
