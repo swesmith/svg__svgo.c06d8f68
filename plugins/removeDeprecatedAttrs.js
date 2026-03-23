@@ -45,9 +45,7 @@ function processAttributes(
   params,
   attributesInStylesheet,
 ) {
-  if (!deprecatedAttrs) {
-    return;
-  }
+  
 
   if (deprecatedAttrs.safe) {
     deprecatedAttrs.safe.forEach((name) => {
@@ -58,15 +56,7 @@ function processAttributes(
     });
   }
 
-  if (params.removeUnsafe && deprecatedAttrs.unsafe) {
-    deprecatedAttrs.unsafe.forEach((name) => {
-      if (attributesInStylesheet.has(name)) {
-        return;
-      }
-      delete node.attributes[name];
-    });
-  }
-}
+  
 
 /**
  * Remove deprecated attributes.
